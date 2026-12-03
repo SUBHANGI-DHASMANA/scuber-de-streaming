@@ -19,6 +19,8 @@ The images below show the supporting ingestion, storage, and Event Hubs setup.
 
 ![Azure Event Hubs namespace metrics](public/eventhub.png)
 
+![Events](public/events.png)
+
 ![Website Home Page](public/website-homepage.png)
 
 ![Website Booking Details Page](public/website-bookpage.png)
