@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f2">
+    <title>Ride summary — RideFlow</title>
+    <style>
+        :root { color-scheme: light; --ink: #17231d; --muted: #66736b; --green: #b7f36b; --paper: #f5f7f2; --line: #e5e9e1; }
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        .shell { width: min(900px, calc(100% - 40px)); margin: 0 auto; }
+        .topbar { display: flex; min-height: 78px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -.04em; }
+        .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--ink); color: var(--green); font-size: 19px; }
+        .brand-name { font-size: 19px; }
+        .back-link { color: var(--muted); font-size: 13px; font-weight: 650; text-decoration: none; }
+        .back-link:hover { color: var(--ink); }
+        .back-link:focus-visible, .button:focus-visible { outline: 3px solid #6b9f3c; outline-offset: 4px; }
+        main { display: grid; min-height: calc(100vh - 79px); place-items: center; padding: 48px 0; }
+        .receipt { width: min(100%, 590px); overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 20px 60px rgba(29,45,33,.06); }
+        .receipt-head { padding: 32px 36px 26px; border-bottom: 1px solid var(--line); }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 11px;
+            border-radius: 999px;
+            background: {% if event_sent %}#eef7e7{% else %}#fff3e8{% endif %};
+            color: {% if event_sent %}#355a30{% else %}#875527{% endif %};
+            font-size: 11px;
+            font-weight: 750;
+        }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: {% if event_sent %}#6fbd49{% else %}#d48c3f{% endif %}; }
+        h1 { margin: 18px 0 8px; font-size: clamp(30px, 6vw, 40px); letter-spacing: -.055em; }
+        .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+        .confirmation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 23px;
+            padding: 13px 15px;
+            border: 1px dashed #d6ddd1;
+            border-radius: 12px;
+            background: #fafbf8;
+        }
+        .confirmation-label { color: var(--muted); font-size: 11px; }
+        .confirmation-value { font-size: 14px; font-weight: 750; letter-spacing: .06em; }
+        .summary { padding: 25px 36px 28px; }
+        .summary-title { margin: 0 0 16px; font-size: 14px; }
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .metric { padding: 15px 13px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+        .metric-label { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+        .metric-value { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
+        .event-note { margin: 18px 0 0; padding: 13px 14px; border-radius: 12px; background: #f5f7f2; color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .event-note strong { color: var(--ink); }
+        .receipt-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px 36px; border-top: 1px solid var(--line); }
+        .demo-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .button {
+            display: inline-flex;
+            min-height: 43px;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            border-radius: 12px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform .18s ease, background .18s ease;
+        }
+        .button:hover { transform: translateY(-1px); background: #30433a; }
+        @media (max-width: 560px) {
+            .shell { width: calc(100% - 28px); }
+            .topbar { min-height: 68px; }
+            main { min-height: calc(100vh - 69px); padding: 28px 0; }
+            .receipt { border-radius: 19px; }
+            .receipt-head { padding: 25px 22px 21px; }
+            .summary { padding: 22px; }
+            .metrics { gap: 7px; }
+            .metric { padding: 12px 9px; }
+            .metric-value { font-size: 15px; }
+            .receipt-foot { align-items: flex-start; flex-direction: column; padding: 17px 22px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="shell topbar">
+        <a class="brand" href="/" aria-label="RideFlow home">
+            <span class="brand-mark" aria-hidden="true">r.</span>
+            <span class="brand-name">rideflow</span>
+        </a>
+        <a class="back-link" href="/">← Back to home</a>
+    </header>
+    <main class="shell">
+        <article class="receipt" aria-labelledby="page-title">
+            <div class="receipt-head">
+                <span class="status"><span class="status-dot" aria-hidden="true"></span>{% if event_sent %}Event delivered{% else %}Event not delivered{% endif %}</span>
+                <h1 id="page-title">Your ride summary</h1>
+                <p class="subtitle">{% if event_sent %}Your sample ride was generated and sent to the configured event stream.{% else %}Your sample ride was generated, but could not be sent to the event stream.{% endif %}</p>
+                <div class="confirmation">
+                    <span class="confirmation-label">Confirmation number</span>
+                    <span class="confirmation-value">{{ ride.confirmation_number }}</span>
+                </div>
+            </div>
+            <div class="summary">
+                <h2 class="summary-title">Trip at a glance</h2>
+                <div class="metrics">
+                    <div class="metric"><p class="metric-label">Sample total</p><p class="metric-value">${{ "%.2f"|format(ride.total_fare) }}</p></div>
+                    <div class="metric"><p class="metric-label">Distance</p><p class="metric-value">{{ ride.distance_miles }} mi</p></div>
+                    <div class="metric"><p class="metric-label">Duration</p><p class="metric-value">{{ ride.duration_minutes }} min</p></div>
+                </div>
+                <p class="event-note"><strong>Streaming status:</strong> {% if event_sent %}The ride record was accepted by the configured event publisher.{% else %}The ride record was not accepted. Check the Event Hub configuration and application logs before trying again.{% endif %}</p>
+            </div>
+            <div class="receipt-foot">
+                <span class="demo-note">This is a demo trip. Ride details and fare are generated sample data.</span>
+                <a class="button" href="/book">Generate another ride</a>
+            </div>
+        </article>
+    </main>
+</body>
+</html>
