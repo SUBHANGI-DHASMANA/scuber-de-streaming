@@ -18,3 +18,11 @@ The images below show the supporting ingestion, storage, and Event Hubs setup.
 ![Azure Blob Storage container with ride and mapping data](public/blob.png)
 
 ![Azure Event Hubs namespace metrics](public/eventhub.png)
+
+![Website Home Page](public/website-homepage.png)
+
+![Website Booking Details Page](public/website-bookpage.png)
+
+![Databricks: Rides Ingestion Pipeline](public/rides-ingestion.png)
+
+![Medallion Architecture](public/medallion.png)
